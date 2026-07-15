@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------
+   THEME TOKENS
+   Scoped to `html[data-theme="..."]` — NOT `:root[data-theme]` alone,
+   since `:root` only ever matches <html>. The theme provider sets the
+   attribute directly on document.documentElement, so this matches.
+--------------------------------------------------------------------- */
+html[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-alt: #f6f8fb;
+  --bg-deep: #eef2f8;
+  --text: #0a0a0b;
+  --text-muted: #5b6472;
+  --text-faint: #8b93a1;
+  --card: #ffffff;
+  --card-alt: #f9fafc;
+  --border: #e7eaf0;
+  --navy: #0b1f3a;
+  --navy-soft: #12294b;
+  --blue: #2563eb;
+  --blue-soft: #eff4ff;
+  --gold: #b8912e;
+  --gold-ink: #8a6a1f;
+  --gold-soft: #fbf6e7;
+  --shadow: 0 1px 2px rgba(11, 31, 58, 0.04), 0 12px 32px -12px rgba(11, 31, 58, 0.1);
+}
+
+html[data-theme="dark"] {
+  --bg: #070b14;
+  --bg-alt: #0b1120;
+  --bg-deep: #0e1526;
+  --text: #f3f5f8;
+  --text-muted: #9aa4b6;
+  --text-faint: #6b7690;
+  --card: #0e1526;
+  --card-alt: #101a30;
+  --border: #1d2842;
+  --navy: #0b1f3a;
+  --navy-soft: #132a4d;
+  --blue: #4f82f7;
+  --blue-soft: #132449;
+  --gold: #d4af37;
+  --gold-ink: #e6c65c;
+  --gold-soft: #1e1a0c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 20px 44px -18px rgba(0, 0, 0, 0.55);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@keyframes scanLine {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(220%);
+  }
+}
+
+::selection {
+  background: var(--blue);
+  color: white;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.grain-grid {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 30%, black 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 30%, black 10%, transparent 70%);
+}
+
+/* Respect reduced-motion preferences across all custom animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}

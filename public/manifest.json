@@ -1,0 +1,16 @@
+{
+  "name": "Qoastra — AI Copilot for Global Trade",
+  "short_name": "Qoastra",
+  "description": "Qoastra reads commercial invoices, suggests HS codes for every line item, and explains its reasoning.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0B1F3A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
