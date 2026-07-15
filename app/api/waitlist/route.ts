@@ -14,7 +14,9 @@ interface WaitlistPayload {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function isValidPayload(body: WaitlistPayload): body is Required<Omit<WaitlistPayload, "website">> & { website?: string } {
+function isValidPayload(
+  body: WaitlistPayload
+): body is Required<Omit<WaitlistPayload, "website">> & { website?: string } {
   return Boolean(
     body.name?.trim() &&
       body.company?.trim() &&
@@ -29,18 +31,23 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
   }
 
-  // Honeypot: if this hidden field is filled in, silently pretend success
-  // without doing any real work, so bots don't learn it was rejected.
+  // Honeypot
   if (body.website) {
     return NextResponse.json({ ok: true });
   }
 
   if (!isValidPayload(body)) {
     return NextResponse.json(
-      { error: "Please provide your name, company, and a valid business email." },
+      {
+        error:
+          "Please provide your name, company, and a valid business email.",
+      },
       { status: 400 }
     );
   }
@@ -56,19 +63,36 @@ export async function POST(request: NextRequest) {
   };
 
   const formspreeEndpoint = process.env.WAITLIST_FORMSPREE_ENDPOINT;
-  const supabaseUrl = process.env.WAITLIST_SUPABASE_URL;
-  const supabaseKey = process.env.WAITLIST_SUPABASE_ANON_KEY;
+
+  const supabaseUrl =
+    process.env.WAITLIST_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  const supabaseKey =
+    process.env.WAITLIST_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  console.log("[waitlist] Environment Check", {
+    formspree: !!formspreeEndpoint,
+    supabaseUrl: !!supabaseUrl,
+    supabaseKey: !!supabaseKey,
+  });
 
   try {
     if (formspreeEndpoint) {
       const res = await fetch(formspreeEndpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify(entry),
       });
+
       if (!res.ok) {
         throw new Error(`Formspree responded with ${res.status}`);
       }
+
       return NextResponse.json({ ok: true });
     }
 
@@ -83,26 +107,29 @@ export async function POST(request: NextRequest) {
         },
         body: JSON.stringify(entry),
       });
+
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(`Supabase responded with ${res.status}: ${text}`);
       }
+
       return NextResponse.json({ ok: true });
     }
 
-    // -----------------------------------------------------------------
-    // Fallback: no backend configured yet. This logs the submission to
-    // the server console so `npm run dev` works out of the box, but it
-    // does NOT persist anything. Configure WAITLIST_FORMSPREE_ENDPOINT or
-    // WAITLIST_SUPABASE_URL / WAITLIST_SUPABASE_ANON_KEY in .env.local
-    // before launch — see .env.example.
-    // -----------------------------------------------------------------
-    console.log("[waitlist] New signup (no backend configured — not persisted):", entry);
+    console.log(
+      "[waitlist] New signup (no backend configured - not persisted):",
+      entry
+    );
+
     return NextResponse.json({ ok: true, persisted: false });
   } catch (err) {
     console.error("[waitlist] Failed to record signup:", err);
+
     return NextResponse.json(
-      { error: "We couldn't save your signup right now. Please try again in a moment." },
+      {
+        error:
+          "We couldn't save your signup right now. Please try again in a moment.",
+      },
       { status: 502 }
     );
   }
