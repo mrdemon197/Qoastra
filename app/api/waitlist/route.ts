@@ -97,6 +97,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (supabaseUrl && supabaseKey) {
+      console.log(
+        "[waitlist] Submitting to Supabase REST API:",
+        `${supabaseUrl}/rest/v1/waitlist`
+      );
+
       const res = await fetch(`${supabaseUrl}/rest/v1/waitlist`, {
         method: "POST",
         headers: {
@@ -108,11 +113,16 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify(entry),
       });
 
+      console.log("[waitlist] Supabase HTTP Status:", res.status);
+
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        throw new Error(`Supabase responded with ${res.status}: ${text}`);
+        const logMessage = `Supabase responded with ${res.status}: ${text}`;
+        console.error("[waitlist] Supabase Error Response:", logMessage);
+        throw new Error(logMessage);
       }
 
+      console.log("[waitlist] Successfully inserted into Supabase");
       return NextResponse.json({ ok: true });
     }
 
